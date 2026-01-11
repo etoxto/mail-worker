@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: mail-worker
+  datasource:
+    url: ${MAIL_PG_URL:jdbc:postgresql://postgres:5432/mail}
+    username: ${MAIL_PG_USER:mail}
+    password: ${MAIL_PG_PASS:mail}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: mail-worker
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.company.mail.worker.dto
+        spring.json.value.default.type: com.company.mail.worker.dto.OutgoingMailEvent
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+mail:
+  smtp:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:25}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASS:}
+worker:
+  kafka:
+    topics:
+      outgoing: outgoing-mail
